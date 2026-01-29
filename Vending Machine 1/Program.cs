@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-class Program
+static class Program
 {
     static void Main()
     {
@@ -53,13 +53,35 @@ class Program
 
     static void VendItem(Dictionary<int, string> items, int selection)
     {
-        if (items.ContainsKey(selection))
+        string logEntry;
+
+        if (items.TryGetValue(selection, out var itemName))
         {
-            Console.WriteLine($"\nVending {items[selection]}... Enjoy!");
+            Console.WriteLine($"\nVending {itemName}... Enjoy!");
+            logEntry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} - Successfully vended: {items[selection]}";
+
         }
         else
         {
             Console.WriteLine("\nInvalid selection. Nothing vended.");
+            logEntry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} - Successfully vended: {selection}";
+
+        }
+        LogActivity(logEntry);
+    }
+
+    static void LogActivity(string logEntry)
+    {
+        string logFilePath = "vending_log.txt";
+
+        try
+        {
+            using var writer = new StreamWriter(logFilePath, true);
+            writer.WriteLine(logEntry);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error logging activity: {ex.Message}");
         }
     }
 }
